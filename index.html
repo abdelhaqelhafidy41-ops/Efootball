@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check eFootball AI Pro - Account Valuation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(ellipse at center, #1a1c2c 0%, #0f0f0f 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        /* Spinner Animation */
+        .spinner {
+            border: 4px solid rgba(168, 85, 247, 0.2);
+            border-top: 4px solid #a855f7;
+            border-right: 4px solid #6366f1;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Gradient Button */
+        .btn-scan {
+            background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-scan:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+        }
+
+        .btn-scan:active {
+            transform: scale(0.98);
+        }
+
+        /* Upload Zone */
+        .upload-zone {
+            border: 2px dashed #a855f7;
+            border-radius: 12px;
+            background-color: rgba(168, 85, 247, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.drag-over {
+            border-color: #6366f1;
+            background-color: rgba(99, 102, 241, 0.1);
+            transform: scale(1.02);
+        }
+
+        /* Currency Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1c2c 0%, #252945 100%);
+            border-radius: 16px;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .currency-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+        }
+
+        .currency-item:hover {
+            background-color: rgba(168, 85, 247, 0.2);
+        }
+
+        .currency-item.active {
+            background-color: rgba(168, 85, 247, 0.3);
+            border-left: 3px solid #a855f7;
+        }
+
+        .flag {
+            font-size: 28px;
+            margin-right: 12px;
+        }
+
+        /* Error Card */
+        .error-card {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+            border: 1px solid #dc2626;
+            border-radius: 12px;
+            padding: 20px;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Green Button */
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-whatsapp:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.6);
+        }
+
+        /* Status Message Animation */
+        .status-message {
+            animation: fadeInOut 1.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            50% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* File Input Hidden */
+        #fileInput {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .modal-content {
+                max-width: 90%;
+            }
+
+            body {
+                padding: 10px;
+            }
+        }
+
+        /* Title Glow */
+        .title-glow {
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+
+        /* RTL Support */
+        html[dir="rtl"] {
+            direction: rtl;
+        }
+
+        html[dir="rtl"] .currency-item {
+            flex-direction: row-reverse;
+        }
+
+        html[dir="rtl"] .currency-item.active {
+            border-left: none;
+            border-right: 3px solid #a855f7;
+        }
+
+        html[dir="rtl"] .flag {
+            margin-right: 0;
+            margin-left: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="pt-8 pb-6 px-4 text-center border-b border-purple-900/30">
+            <h1 class="text-4xl md:text-5xl font-bold title-glow mb-2">
+                Check eFootball AI Pro
+            </h1>
+            <p class="text-gray-400 text-sm md:text-base">
+                The most powerful AI for account evaluation.
+            </p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 px-4 py-8 md:py-12 max-w-2xl mx-auto w-full">
+            <!-- Currency Selector -->
+            <div class="mb-8">
+                <label class="block text-sm font-semibold mb-3 text-gray-300">Select Currency</label>
+                <button 
+                    id="currencyBtn" 
+                    class="w-full px-4 py-3 bg-gradient-to-r from-purple-900/40 to-indigo-900/40 border border-purple-700 rounded-lg hover:from-purple-900/60 hover:to-indigo-900/60 transition-all flex items-center justify-between"
+                >
+                    <span class="flex items-center">
+                        <span id="selectedFlag" class="text-2xl mr-3">🇲🇦</span>
+                        <span id="selectedCurrency">Moroccan Dirham (MAD)</span>
+                    </span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Upload Zone -->
+            <div class="mb-8">
+                <label class="block text-sm font-semibold mb-3 text-gray-300">Upload Team Lineup Screenshot</label>
+                <div 
+                    id="uploadZone" 
+                    class="upload-zone px-6 py-12 text-center cursor-pointer"
+                >
+                    <svg class="w-16 h-16 mx-auto mb-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                    </svg>
+                    <p class="text-gray-300 font-semibold mb-1">Drag & Drop your screenshot here</p>
+                    <p class="text-gray-500 text-sm">or click to browse</p>
+                    <input 
+                        id="fileInput" 
+                        type="file" 
+                        accept="image/*"
+                    >
+                </div>
+                <p id="fileName" class="text-sm text-gray-400 mt-2"></p>
+            </div>
+
+            <!-- Scan Button -->
+            <button 
+                id="scanBtn" 
+                class="btn-scan w-full py-4 px-6 rounded-lg font-bold text-lg text-white mb-8 shadow-lg"
+            >
+                Scan Now
+            </button>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden mb-8 text-center">
+                <div class="flex justify-center mb-4">
+                    <div class="spinner"></div>
+                </div>
+                <p class="text-gray-300 font-semibold">Processing...</p>
+                <p id="statusMessage" class="text-purple-400 text-sm mt-2">Reading Lineup...</p>
+            </div>
+
+            <!-- Error/Result Box -->
+            <div id="errorBox" class="hidden mb-8">
+                <div class="error-card">
+                    <div class="flex items-start">
+                        <svg class="w-6 h-6 text-red-500 mr-3 flex-shrink-0 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                        <div>
+                            <h3 class="text-red-500 font-bold">Error Detected</h3>
+                            <p id="errorMessage" class="text-red-400 text-sm mt-1">Failed to fetch (CORS)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WhatsApp CTA Button -->
+            <button 
+                id="whatsappBtn" 
+                onclick="openWhatsApp()"
+                class="btn-whatsapp w-full py-4 px-6 rounded-lg font-bold text-lg text-white shadow-lg flex items-center justify-center gap-2"
+            >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.67-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421-7.403h-.004a9.87 9.87 0 00-5.031 1.378c-1.55.92-2.846 2.378-3.297 4.015-.45 1.638-.197 3.409.703 4.905.52.955 1.29 1.77 2.214 2.4.5.36 1.07.647 1.674.864l.748.215c1.156.34 2.415.233 3.322-.066 1.08-.349 2.023-1.436 2.679-2.674.31-.62.553-1.273.703-1.938.025-.127.025-.255 0-.382A9.755 9.755 0 0011.672 6.72a9.756 9.756 0 00-5.621 1.26zm7.21 12.53a11.92 11.92 0 01-6.077 1.762 11.886 11.886 0 01-3.526-.531 11.916 11.916 0 013.816-7.26 11.91 11.91 0 015.787.029z"></path>
+                </svg>
+                Sell Account via WhatsApp
+            </button>
+        </main>
+    </div>
+
+    <!-- Currency Modal -->
+    <div id="currencyModal" class="modal">
+        <div class="modal-content">
+            <div class="px-6 py-4 border-b border-purple-900/30 flex justify-between items-center sticky top-0 bg-gradient-to-r from-purple-900/40 to-indigo-900/40">
+                <h2 class="text-xl font-bold">Select Currency</h2>
+                <button 
+                    id="closeModalBtn" 
+                    class="text-gray-400 hover:text-white transition"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="currencyList" class="px-6 py-4">
+                <!-- Currency items will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Currency Data
+        const currencies = [
+            { code: 'MAD', name: 'Moroccan Dirham', flag: '🇲🇦' },
+            { code: 'DZD', name: 'Algerian Dinar', flag: '🇩🇿' },
+            { code: 'EGP', name: 'Egyptian Pound', flag: '🇪🇬' },
+            { code: 'TND', name: 'Tunisian Dinar', flag: '🇹🇳' },
+            { code: 'USD', name: 'US Dollar', flag: '🇺🇸' }
+        ];
+
+        let selectedCurrency = currencies[0];
+        let uploadedFile = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeCurrencyModal();
+            setupUploadZone();
+            setupEventListeners();
+        });
+
+        // Currency Modal Setup
+        function initializeCurrencyModal() {
+            const currencyList = document.getElementById('currencyList');
+            currencyList.innerHTML = currencies.map((curr, idx) => `
+                <div class="currency-item ${idx === 0 ? 'active' : ''}" data-currency="${curr.code}">
+                    <span class="flag">${curr.flag}</span>
+                    <div class="text-left">
+                        <p class="font-semibold">${curr.name}</p>
+                        <p class="text-xs text-gray-400">${curr.code}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.currency-item').forEach(item => {
+                item.addEventListener('click', () => selectCurrency(item.dataset.currency));
+            });
+        }
+
+        function selectCurrency(code) {
+            selectedCurrency = currencies.find(c => c.code === code);
+            document.getElementById('selectedCurrency').textContent = `${selectedCurrency.name} (${selectedCurrency.code})`;
+            document.getElementById('selectedFlag').textContent = selectedCurrency.flag;
+
+            // Update active state
+            document.querySelectorAll('.currency-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.currency === code);
+            });
+
+            closeModal();
+        }
+
+        // Upload Zone Setup
+        function setupUploadZone() {
+            const uploadZone = document.getElementById('uploadZone');
+            const fileInput = document.getElementById('fileInput');
+            const fileName = document.getElementById('fileName');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('drag-over');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('drag-over');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('drag-over');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+            });
+        }
+
+        function handleFiles(files) {
+            if (files.length > 0) {
+                uploadedFile = files[0];
+                document.getElementById('fileName').textContent = `✓ ${uploadedFile.name} (${(uploadedFile.size / 1024).toFixed(2)} KB)`;
+            }
+        }
+
+        // Event Listeners
+        function setupEventListeners() {
+            document.getElementById('currencyBtn').addEventListener('click', openModal);
+            document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+            document.getElementById('currencyModal').addEventListener('click', (e) => {
+                if (e.target.id === 'currencyModal') closeModal();
+            });
+            document.getElementById('scanBtn').addEventListener('click', startScanning);
+        }
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('currencyModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('currencyModal').classList.remove('active');
+        }
+
+        // Status Messages
+        const statusMessages = [
+            'Reading Lineup...',
+            'Analyzing Player Stats...',
+            'Calculating Market Value...',
+            'Verifying Account Value...',
+            'Generating Report...'
+        ];
+
+        // Scanning Process
+        function startScanning() {
+            if (!uploadedFile) {
+                alert('Please upload a screenshot first!');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('errorBox').classList.add('hidden');
+            document.getElementById('scanBtn').disabled = true;
+
+            let messageIndex = 0;
+
+            // Rotate status messages
+            const messageInterval = setInterval(() => {
+                if (messageIndex < statusMessages.length) {
+                    document.getElementById('statusMessage').textContent = statusMessages[messageIndex];
+                    messageIndex++;
+                } else {
+                    clearInterval(messageInterval);
+                }
+            }, 1000);
+
+            // Simulate 4 seconds of processing
+            setTimeout(() => {
+                clearInterval(messageInterval);
+                showError();
+            }, 4000);
+        }
+
+        function showError() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorBox').classList.remove('hidden');
+            document.getElementById('scanBtn').disabled = false;
+        }
+
+        // WhatsApp Function
+        function openWhatsApp() {
+            const message = `Hi! I want to sell my eFootball account. Current valuation currency: ${selectedCurrency.name}. Please check my details.`;
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+        }
+
+        // Keyboard Shortcut to Close Modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
